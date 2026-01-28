@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html>
+
+<!-- Pour rechercher dans le code sans s'embêter il faut faire ctrl + F, cela évite de tout le parcourir -->
+
+<head>
+<meta charset='utf-8' />
+<title>Canaux d'irrigation de Prads Haute Bléone</title>
+
+<link rel="stylesheet" href="ess.css"> <!-- J'appelle mon fichier CSS dans le même dossier -->
+
+<script src='https://api.mapbox.com/mapbox-gl-js/v2.4.1/mapbox-gl.js'></script>
+<link href='https://api.mapbox.com/mapbox-gl-js/v2.4.1/mapbox-gl.css' rel='stylesheet' />
+
+</head>
+<body>
+<header>
+        <a href='https://iut.univ-amu.fr/fr/formations/licences-professionnelles-desu/lp-cartographie-topographie-systemes-information-geographique'><img src='logo_IUT_couleur_RVB.png' alt='logo_amu' class='logo_amu' style="position:fixed; top:20px; right:20px; width:150px;"></a>
+        		<a href='https://prads-haute-bleone.fr/' target=_blank><img src='logo_prads.jpg' alt='logo_prads' class='logo_prads' style="position:fixed; top:20px; left:20px; width:150px;"></a>
+
+</header>
+
+        <h1>Canaux d'irrigation de Prads Haute Bléone</h1>
+
+        <main>
+        <section>
+
+<!-- J'initialise le plugin Geocoder-->
+
+<script src="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-geocoder/v5.0.0/mapbox-gl-geocoder.min.js"></script>
+<link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-geocoder/v5.0.0/mapbox-gl-geocoder.css" type="text/css">
+
+<div id='map' class='map'>
+   
+    <!-- AFFICHAGE DES COORDONNÉES -->
+    <div id="coords">Lat : -- | Lng : --</div>
+   
+   
+</div>
+
+<div class='map-overlay-2 top'>
+  <div class='map-overlay-inner'>
+    <fieldset>
+      <label class="categoryLabel">LP SIG Data Prads 2026</label>
+
+      <div>
+        <input type="checkbox" id="bleoneCB" value="bleone" onchange="switchlayer('bleone')"/>
+        <label for="bleoneCB">Réseaux ASA</label>
+      </div>
+        <div>
+        <input type="checkbox" id="asaCB" value="asa" onchange="switchlayer('asa')"/>
+        <label for="asaCB">ASA</label>
+       
+
+    </fieldset>
+
+    <fieldset>
+            <label class="categoryLabel">Equipements</label>
+           
+
+            <div>
+                <input type="checkbox" id="siphonCB" value="siphon" onchange="switchlayer('siphon')"/>
+                <label for="siphonCB">Siphon</label>
+            </div> 
+		
+			<div>
+                <input type="checkbox" id="buseCB" value="buse" onchange="switchlayer('buse')"/>
+                <label for="buseCB">Buse</label>
+            </div>
+
+            <div>
+                <input type="checkbox" id="partiteurCB" value="partiteur" onchange="switchlayer('partiteur')"/>
+                <label for="partiteurCB">Partiteur</label>
+            </div>
+
+		    <div>
+                <input type="checkbox" id="fosse septiqueCB" value="fosse septique" onchange="switchlayer('fosse septique')"/>
+                <label for="fosse septiqueCB">Fosse septique</label>
+            </div>  
+      
+			<div>
+                <input type="checkbox" id="marteliereCB" value="marteliere" onchange="switchlayer('marteliere')"/>
+                <label for="marteliereCB">Martelière</label>
+            </div>
+
+			<div>
+        		<input type="checkbox" id="prise eauCB" value="prise eau" onchange="switchlayer('prise eau')"/>
+        		<label for="prise eauCB">Prise d'eau</label>
+      		</div>
+
+			<div>
+				<input type="checkbox" id="aqueducCB" value="aqueduc" onchange="switchlayer('aqueduc')"/>
+				<label for="aqueducCB">Aqueduc</label>
+			</div>
+
+			<div>
+				<input type="checkbox" id="regardCB" value="regard" onchange="switchlayer('regard')"/>
+				<label for="regardCB">Regard</label>
+			</div>
+
+			<div>
+				<input type="checkbox" id="grilleCB" value="grille" onchange="switchlayer('grille')"/>
+				<label for="grilleCB">Grille</label>
+
+			<div>
+				<input type="checkbox" id="caniveauCB" value="caniveau" onchange="switchlayer('caniveau')"/>
+				<label for="caniveauCB">Caniveau</label>
+			</div>
+      </fieldset>
+
+    <fieldset>
+      <label class="categoryLabel">Topographie</label>
+        <div>
+        <input type="checkbox" id="RPGCB" value="RPG" onchange="switchlayer('RPG')"/>
+        <label for="RPGCB">Occupation du sol</label>
+      </div>
+      <div>
+        <input type="checkbox" id="hydrologieCB" value="hydrologie" onchange="switchlayer('hydrologie')"/>
+        <label for="hydrologieCB">Hydrologie</label>
+      </div>
+      <div>
+        <input type="checkbox" id="Batiments_3DCB" value="Batiments_3D" onchange="switchlayer('Batiments_3D')"/>
+        <label for="Batiments_3DCB">Bâtiments 3D</label>
+      </div>
+    </fieldset>
+
+   
+
+<fieldset>
+                <legend class="legend">Fond de carte</legend>
+                <div id="basemap-control" class="basemap-control legend">
+                    <select id="basemap-select">
+                      <option value="mapbox://styles/mapbox/streets-v11" selected>Streets</option>
+                      <option value="mapbox://styles/mapbox/outdoors-v11">Outdoors</option>
+                      <option value="mapbox://styles/mapbox/dark-v10">Dark</option>
+                      <option value="mapbox://styles/mapbox/satellite-v9">Satellite</option>
+                    </select>
+                  </div>
+            </fieldset>
+
+
+  </div>
+</div>
+
+<!-- Légende RPG -->
+<div id='legend-rpg' class='map-legend' style='display: none;'>
+  <h4>Occupation du sol RPG</h4>
+  <div class='legend-item'>
+    <span class='legend-color' style='background-color: #F79B8F;'></span>
+    <span>Arboriculture</span>
+  </div>
+  <div class='legend-item'>
+    <span class='legend-color' style='background-color: #EDBB47;'></span>
+    <span>Céréales</span>
+  </div>
+  <div class='legend-item'>
+    <span class='legend-color' style='background-color: #266E3D;'></span>
+    <span>Maraîchage</span>
+  </div>
+  <div class='legend-item'>
+    <span class='legend-color' style='background-color: #73520B;'></span>
+    <span>Oléagineux</span>
+  </div>
+  <div class='legend-item'>
+    <span class='legend-color' style='background-color: #C193C9;'></span>
+    <span>PAPAM</span>
+  </div>
+  <div class='legend-item'>
+    <span class='legend-color' style='background-color: #9BC993;'></span>
+    <span>Prairies</span>
+  </div>
+</div>
+
+
+<script>
+// Le Token peut fonctionner pour plusieurs étudiants
+mapboxgl.accessToken =
+'pk.eyJ1IjoiZGFibzIyIiwiYSI6ImNremltNXR2aTMxaG0ydW8xYmcwOGU3YjUifQ.33TjJKovMQpZ1dkC0S9K3Q';
+
+// Configuration de la carte
+
+// ORTHOPHOTO
+var map = new mapboxgl.Map({
+container: 'map',
+style: 'mapbox://styles/mapbox/streets-v11',
+center: [ 6.44224, 44.219719 ],// En degré décimal
+zoom: 14, // zoom
+pitch: 50, // Inclinaison
+bearing:31 // Rotation
+});
+
+// Ecouteur du menu Select des fonds de carte
+document.getElementById('basemap-select').addEventListener('change', function(e) {
+    var newStyle = e.target.value;
+
+    // Récupération des paramètres actuels de la caméra
+    var currentCamera = {
+        center: map.getCenter(),
+        zoom: map.getZoom(),
+        pitch: map.getPitch(),
+        bearing: map.getBearing()
+    };
+
+    // IMPORTANT : Sauvegarder l'état des checkboxes AVANT le changement de style
+    var layerStates = {};
+    var checkboxes = document.querySelectorAll('.map-overlay-inner input[type="checkbox"]');
+    checkboxes.forEach(function(cb) {
+        layerStates[cb.value] = cb.checked;
+    });
+
+    // Changer de style
+    map.setStyle(newStyle);
+
+    // Une fois le nouveau style chargé, réappliquer la position de la caméra ET les couches
+    map.once('style.load', function() {
+        map.jumpTo(currentCamera);
+       
+        // Réappliquer toutes les couches visibles
+        checkboxes.forEach(function(cb) {
+            if (layerStates[cb.value] && map.getLayer(cb.value)) {
+                map.setLayoutProperty(cb.value, 'visibility', 'visible');
+            }
+        });
+    });
+});
+
+   
+// *** 1. APPEL DES COUCHES *** //
+
+        // AJout de donnees OSM
+      // ATTENTION les map.Addsource, les map.ADDlayer et le switchlayer de la checkbox doivent être ? avant la fermeture de la fonction map.on. Ce sont des erreurs courantes.
+map.on('style.load', () => {
+    map.addSource('mapbox-dem', { // Définition de la source de donnée
+                'type': 'raster-dem',
+                'url': 'mapbox://mapbox.mapbox-terrain-dem-v1',  // On ajoute le MNE à notre carte
+                'tileSize': 512,
+                'maxzoom': 14
+            });
+     // Ajout du MNE et spécification de l'éxagération
+     map.setTerrain({ 'source': 'mapbox-dem', 'exaggeration': 1.5 }); // On ajoute une exagération de 1.5 pour la rendre réaliste, si on veut travailler sans que les icônes disparaissent, il faut mettre en commentaire ce map.setTerrain
+   
+
+    //J'ajoute mes données importées dans le Tileset Mapbox
+   
+    // Ajout de l'occupation du sol (RPG)
+
+    map.addSource('RPG', {
+        type: 'vector',
+        url: 'mapbox://dabo22.cdswttwx'});
+           
+        map.addLayer({
+        'id': 'RPG',
+        'type': 'fill',
+        'source': 'RPG',
+        'source-layer':'bio-9ftvod',
+        'layout': {'visibility': 'none'},
+        'paint': {
+            'fill-color': [
+                'match',
+                ['get', 'zone'],
+                'Ripisylve', '#F79B8F', // Rouge
+                'Verger, potager', '#EDBB47', // Jaune
+                'Camping', '#266E3D', // Bleu
+                'Paturage', '#73520B', // Vert
+                'Prairie', '#C193C9', // Magenta
+                'Sylvo-pastorale', '#9BC993', // Cyan
+                'Bois', '#582900', // Marron
+                '#808080' // Couleur par défaut (gris)
+                ],
+            'fill-opacity': 0.6
+        }
+        });
+
+    // Ajout du périmètre des ASA
+    map.addSource('asa', {
+    type : 'vector',
+    url : 'mapbox://dabo22.bx3faux5'});
+
+    map.addLayer({
+    'id': 'asa',
+    'type': 'line',
+    'source': 'asa',
+    'source-layer':'contour-1vx3mn',
+    'layout': {'visibility': 'none'},
+    'paint': {
+       
+       
+        'line-width': 2,
+        'line-color': '#FF0000'
+    },
+    });
+
+    // Ajout itineraire randos pédestre, VTT, équestre au PDIPR
+           
+    map.addSource('itineraire', {
+    type: 'vector',
+    url: 'mapbox://dabo22.cd4kvjsz'});
+           
+    map.addLayer({
+    'id': 'itineraire',
+    'type': 'line',
+    'source': 'itineraire',
+    'source-layer':'pdipr-7c2ley',
+    'layout': {'visibility': 'none', 'line-join': 'round','line-cap': 'round'},
+    'paint': {'line-width': 2, 'line-color': 'red',}
+    });
+
+    // Ajout route bleue de la bléone
+           
+    map.addSource('route-bleue', {
+    type: 'vector',
+    url: 'mapbox://dabo22.99iasv9y'});
+           
+    map.addLayer({
+    'id': 'route-bleue',
+    'type': 'line',
+    'source': 'route-bleue',
+    'source-layer':'sentier_touriste-76oftq',
+    'layout': {'visibility': 'none', 'line-join': 'round','line-cap': 'round'},
+    'paint': {'line-width': 2, 'line-color': 'yellow',}
+    });
+       
+
+    // Ajout des canaux d'irrigation de la Bléone
+
+    map.addSource('bleone', {
+    type: 'vector',
+    url: 'mapbox://dabo22.91vfcd3h'});
+           
+    map.addLayer({
+    'id': 'bleone',
+    'type': 'line',
+    'source': 'bleone',
+    'source-layer':'lineaire_canaux-8bxsic',
+    'layout': {'visibility': 'none', 'line-join': 'round','line-cap': 'round'},
+    'paint': {'line-width': 3, 'line-color': [
+            'match',
+            ['get', 'etat'],
+            'en fonction', '#1f77b4',
+            'non rehabilite', '#17becf',
+            '#aec7e8'
+    ],}
+    });
+
+
+
+    // *** EQUIPEMENTS ***
+
+        //Equipement des ASA Bléone !!!!
+
+           
+    map.addSource('eqmt', {
+    type: 'vector',
+    url: 'mapbox://dabo22.8jkg8rlg'
+	});
+
+	map.addLayer({
+    	'id': 'siphon',
+    	'type': 'circle',
+    	'source': 'eqmt',
+    	'source-layer': 'equip-bv3hys',
+		'filter' : ["all", ["==",'Type_equip','siphon']],
+    	'layout': {
+        'visibility': 'none'
+    },
+    paint: {
+        'circle-radius': 6,
+        'circle-opacity': 1,
+        'circle-color': [
+            'match',
+            ['get', 'Type_equip'],
+            'siphon', '#FF0000',
+            'buse', '#03632e',
+            'partiteur', '#050505',
+            'fosse septique', '#00FF00',
+            'marteliere', '#FF00FF',
+            'prise eau', '#00CCFC',
+            'aqueduc', '#0008ff',
+			'regard', '#ff9100',
+			'grille', '#877158',
+			'caniveau', '#f5e355',
+            '#808080'
+        ]
+    }
+	});
+
+
+
+	map.addLayer({
+    	'id': 'regard',
+    	'type': 'circle',
+    	'source': 'eqmt',
+    	'source-layer': 'equip-bv3hys',
+		'filter' : ["all", ["==",'Type_equip','regard']],
+    	'layout': {
+        'visibility': 'none'
+    },
+    paint: {
+        'circle-radius': 6,
+        'circle-opacity': 1,
+        'circle-color': [
+            'match',
+            ['get', 'Type_equip'],
+             'siphon', '#FF0000',
+            'buse', '#03632e',
+            'partiteur', '#050505',
+            'fosse septique', '#00FF00',
+            'marteliere', '#FF00FF',
+            'prise eau', '#00CCFC',
+            'aqueduc', '#0008ff',
+			'regard', '#ff9100',
+			'grille', '#877158',
+			'caniveau', '#f5e355',
+            '#808080'
+        ]
+    }
+	});
+
+	map.addLayer({
+    	'id': 'buse',
+    	'type': 'circle',
+    	'source': 'eqmt',
+    	'source-layer': 'equip-bv3hys',
+		'filter' : ["all", ["==",'Type_equip','buse']],
+    	'layout': {
+        'visibility': 'none'
+    },
+    paint: {
+        'circle-radius': 6,
+        'circle-opacity': 1,
+        'circle-color': [
+            'match',
+            ['get', 'Type_equip'],
+             'siphon', '#FF0000',
+            'buse', '#03632e',
+            'partiteur', '#050505',
+            'fosse septique', '#00FF00',
+            'marteliere', '#FF00FF',
+            'prise eau', '#00CCFC',
+            'aqueduc', '#0008ff',
+			'regard', '#ff9100',
+			'grille', '#877158',
+			'caniveau', '#f5e355',
+            '#808080'
+        ]
+    }
+	});
+
+	map.addLayer({
+		'id': 'grille',
+		'type': 'circle',
+		'source': 'eqmt',
+		'source-layer': 'equip-bv3hys',
+		'filter' : ["all", ["==",'Type_equip','grille']],
+		'layout': {
+        'visibility': 'none'
+    },
+    paint: {
+        'circle-radius': 6,
+        'circle-opacity': 1,
+        'circle-color': [
+            'match',
+            ['get', 'Type_equip'],
+             'siphon', '#FF0000',
+            'buse', '#03632e',
+            'partiteur', '#050505',
+            'fosse septique', '#00FF00',
+            'marteliere', '#FF00FF',
+            'prise eau', '#00CCFC',
+            'aqueduc', '#0008ff',
+			'regard', '#ff9100',
+			'grille', '#877158',
+			'caniveau', '#f5e355',
+            '#808080'
+        ]
+    }
+	})
+
+		map.addLayer({
+		'id': 'marteliere',
+		'type': 'circle',
+		'source': 'eqmt',
+		'source-layer': 'equip-bv3hys',
+		'filter' : ["all", ["==",'Type_equip','marteliere']],
+		'layout': {
+        'visibility': 'none'
+    },
+    paint: {
+        'circle-radius': 6,
+        'circle-opacity': 1,
+        'circle-color': [
+            'match',
+            ['get', 'Type_equip'],
+             'siphon', '#FF0000',
+            'buse', '#03632e',
+            'partiteur', '#050505',
+            'fosse septique', '#00FF00',
+            'marteliere', '#FF00FF',
+            'prise eau', '#00CCFC',
+            'aqueduc', '#0008ff',
+			'regard', '#ff9100',
+			'grille', '#877158',
+			'caniveau', '#f5e355',
+            '#808080'
+        ]
+    }
+	})
+
+	map.addLayer({
+		'id': 'fosse septique',
+		'type': 'circle',
+		'source': 'eqmt',
+		'source-layer': 'equip-bv3hys',
+		'filter' : ["all", ["==",'Type_equip','fosse septique']],
+		'layout': {
+        'visibility': 'none'
+    },
+    paint: {
+      	  'circle-radius': 6,
+        'circle-opacity': 1,
+        'circle-color': [
+            'match',
+            ['get', 'Type_equip'],
+            'siphon', '#FF0000',
+            'buse', '#03632e',
+            'partiteur', '#050505',
+            'fosse septique', '#00FF00',
+            'marteliere', '#FF00FF',
+            'prise eau', '#00CCFC',
+            'aqueduc', '#0008ff',
+			'regard', '#ff9100',
+			'grille', '#877158',
+			'caniveau', '#f5e355',
+            '#808080'
+        ]
+    }
+	})
+
+	map.addLayer({
+		'id': 'aqueduc',
+		'type': 'circle',
+		'source': 'eqmt',
+		'source-layer': 'equip-bv3hys',
+		'filter' : ["all", ["==",'Type_equip','aqueduc']],
+		'layout': {
+        'visibility': 'none'
+    },
+    paint: {
+        'circle-radius': 6,
+        'circle-opacity': 1,
+        'circle-color': [
+            'match',
+            ['get', 'Type_equip'],
+            'siphon', '#FF0000',
+            'buse', '#03632e',
+            'partiteur', '#050505',
+            'fosse septique', '#00FF00',
+            'marteliere', '#FF00FF',
+            'prise eau', '#00CCFC',
+            'aqueduc', '#0008ff',
+			'regard', '#ff9100',
+			'grille', '#877158',
+			'caniveau', '#f5e355',
+            '#808080'
+        ]
+    }
+	})
+
+	map.addLayer({
+		'id': 'partiteur',
+		'type': 'circle',
+		'source': 'eqmt',
+		'source-layer': 'equip-bv3hys',
+		'filter' : ["all", ["==",'Type_equip','partiteur']],
+		'layout': {
+        'visibility': 'none'
+    },
+    paint: {
+      	  'circle-radius': 6,
+        'circle-opacity': 1,
+        'circle-color': [
+            'match',
+            ['get', 'Type_equip'],
+            'siphon', '#FF0000',
+            'buse', '#03632e',
+            'partiteur', '#050505',
+            'fosse septique', '#00FF00',
+            'marteliere', '#FF00FF',
+            'prise eau', '#00CCFC',
+            'aqueduc', '#0008ff',
+			'regard', '#ff9100',
+			'grille', '#877158',
+			'caniveau', '#f5e355',
+            '#808080'
+        ]
+    }
+	})
+
+	map.addLayer({
+		'id': 'prise eau',
+		'type': 'circle',
+		'source': 'eqmt',
+		'source-layer': 'equip-bv3hys',
+		'filter' : ["all", ["==",'Type_equip','prise eau']],
+		'layout': {
+        'visibility': 'none'
+    },
+    paint: {
+      	  'circle-radius': 6,
+        'circle-opacity': 1,
+        'circle-color': [
+            'match',
+            ['get', 'Type_equip'],
+            'siphon', '#FF0000',
+            'buse', '#03632e',
+            'partiteur', '#050505',
+            'fosse septique', '#00FF00',
+            'marteliere', '#FF00FF',
+            'prise eau', '#00CCFC',
+            'aqueduc', '#0008ff',
+			'regard', '#ff9100',
+			'grille', '#877158',
+			'caniveau', '#f5e355',
+            '#808080'
+        ]
+    }
+	})
+
+	map.addLayer({
+		'id': 'caniveau',
+		'type': 'circle',
+		'source': 'eqmt',
+		'source-layer': 'equip-bv3hys',
+		'filter' : ["all", ["==",'Type_equip','caniveau']],
+		'layout': {
+        'visibility': 'none'
+    },
+    paint: {
+      	  'circle-radius': 6,
+        'circle-opacity': 1,
+        'circle-color': [
+            'match',
+            ['get', 'Type_equip'],
+            'siphon', '#FF0000',
+            'buse', '#03632e',
+            'partiteur', '#050505',
+            'fosse septique', '#00FF00',
+            'marteliere', '#FF00FF',
+            'prise eau', '#00CCFC',
+            'aqueduc', '#0008ff',
+			'regard', '#ff9100',
+			'grille', '#877158',
+			'caniveau', '#f5e355',
+
+            '#808080'
+        ]
+    }
+	})
+
+    // Ajout des données OSM
+           
+    map.addSource('mapbox-streets-v8', {
+    type: 'vector',
+    url: 'mapbox://mapbox.mapbox-streets-v8'});
+       
+        // Configuration de la couche de l'hydrographie
+
+        map.addLayer({"id": "hydrologie",
+        "type": "line",
+        "source": "mapbox-streets-v8",
+        "source-layer": "waterway",
+        'layout': {'visibility': 'none'},
+        "paint": {"line-color": "blue",
+        "line-width": 4}
+        });
+           
+           
+        // Ajout batiments 3D OSM
+       
+        map.addLayer({
+        'id': 'Batiments_3D',
+        'source': 'mapbox-streets-v8',
+        'source-layer': 'building',
+        'layout': {'visibility': 'none'},
+        'filter': ['==', 'extrude', 'true'],
+        'type': 'fill-extrusion',
+        'minzoom': 15,
+        'paint': {'fill-extrusion-color': '#555555', 'fill-extrusion-height':
+        {'type': 'identity','property': 'height'},
+        'fill-extrusion-base': {'type': 'identity','property': 'min_height'},
+        'fill-extrusion-opacity': 0.8
+        }
+       
+        });
+           
+       
+             
+            // Ajout des bâtiments
+       
+            map.addLayer({
+            "id": "batiments",
+            "type": "fill",
+            "source": "mapbox-streets-v8",
+            "source-layer": "building",
+            'layout': {'visibility': 'none'},
+            "paint": {"fill-color": "#FEFEFE",
+            "fill-opacity": 0.8}
+
+           
+            });
+
+
+        // Configuration de la couche route
+
+        map.addLayer({
+
+        "id": "Routes",
+        "type": "line",
+        "source": "mapbox-streets-v8",
+        "layout": {'visibility': 'none'},
+        "source-layer": "road",
+        'layout': {'visibility': 'none'},
+        "filter": ["all",  ["in", "track", "street"]],
+        "paint": {"line-color": "#FF7F50", "line-width": 1}
+        });
+           
+
+
+    // *** 2. FONCTIONS *** //
+       
+     switchlayer = function (lname) {
+    if (document.getElementById(lname + "CB").checked) {
+        map.setLayoutProperty(lname, 'visibility', 'visible');
+        // Afficher la légende si c'est RPG
+        if (lname === 'RPG') {
+            document.getElementById('legend-rpg').style.display = 'block';
+        }
+    } else {
+        map.setLayoutProperty(lname, 'visibility', 'none');
+        // Masquer la légende si c'est RPG
+        if (lname === 'RPG') {
+            document.getElementById('legend-rpg').style.display = 'none';
+        }
+       }
+     }
+
+                                   
+    });
+           
+            // Geocoder
+            const geocoder = new MapboxGeocoder({
+            accessToken: mapboxgl.accessToken,
+            language: 'fr-FR', // Spécifie le français.
+            mapboxgl: mapboxgl
+            });
+            map.addControl(geocoder, 'bottom-right');  
+               
+       
+            // Ajout boutons navigation a la fin du script
+            var nav = new mapboxgl.NavigationControl();
+            map.addControl(nav, 'top-left');
+                       
+                       
+            // Ajout Echelle cartographique a la fin du script
+            map.addControl(new mapboxgl.ScaleControl({
+            maxWidth: 120,
+            unit: 'metric'}));
+           
+            //*** 3. INTERACTIVITE UTILISATEUR ***//
+           
+            //Intéractivité lors du clic sur la couche des réseaux d'irrigation de la Bléone
+            map.on('click', function (e) {
+            var features = map.queryRenderedFeatures(e.point, { layers: ['bleone'] });
+            if (!features.length) {
+            return;
+            }
+            var feature = features[0];
+            var popup = new mapboxgl.Popup({ offset: [0, -15] })
+            .setLngLat(e.lngLat)
+            .setHTML('<h3>' + feature.properties.etat + '</h3>')
+            .addTo(map);
+            });
+
+
+            // Interactivité au survol de la couche des réseaux d'irrigation de la Bléone (affiche le type de canal)
+            var bleoneHoverPopup = new mapboxgl.Popup({ closeButton: false, closeOnClick: false });
+            map.on('mouseenter', 'bleone', function() {
+                map.getCanvas().style.cursor = 'pointer';
+            });
+            map.on('mouseleave', 'bleone', function() {
+                map.getCanvas().style.cursor = '';
+                bleoneHoverPopup.remove();
+            });
+            map.on('mousemove', 'bleone', function(e) {
+                var feature = e.features && e.features[0];
+                if (!feature) { bleoneHoverPopup.remove(); return; }
+                var name = feature.properties && feature.properties.etat ? feature.properties.etat : 'ASA';
+                bleoneHoverPopup.setLngLat(e.lngLat)
+                    .setHTML('<strong>' + name + '</strong>')
+                    .addTo(map);
+            });
+               
+            // Interactivité au survol de la couche ASA (affiche le nom)
+            var asaHoverPopup = new mapboxgl.Popup({ closeButton: false, closeOnClick: false });
+            map.on('mouseenter', 'asa', function() {
+                map.getCanvas().style.cursor = 'pointer';
+            });
+            map.on('mouseleave', 'asa', function() {
+                map.getCanvas().style.cursor = '';
+                asaHoverPopup.remove();
+            });
+            map.on('mousemove', 'asa', function(e) {
+                var feature = e.features && e.features[0];
+                if (!feature) { asaHoverPopup.remove(); return; }
+                var name = feature.properties && feature.properties.nom ? feature.properties.nom : 'ASA';
+                asaHoverPopup.setLngLat(e.lngLat)
+                    .setHTML('<strong>' + name + '</strong>')
+                    .addTo(map);
+            });
+
+            // Interactivité au survol de la couche RPG (affiche zone)
+            var RPGHoverPopup = new mapboxgl.Popup({ closeButton: false, closeOnClick: false });
+            map.on('mouseenter', 'RPG', function() {
+                map.getCanvas().style.cursor = 'pointer';
+            });
+            map.on('mouseleave', 'RPG', function() {
+                map.getCanvas().style.cursor = '';
+                RPGHoverPopup.remove();
+            });
+            map.on('mousemove', 'RPG', function(e) {
+                var feature = e.features && e.features[0];
+                if (!feature) { RPGHoverPopup.remove(); return; }
+                var name = feature.properties && feature.properties.zone ? feature.properties.zone : 'type';
+                RPGHoverPopup.setLngLat(e.lngLat)
+                    .setHTML('<strong>' + name + '</strong>')
+                    .addTo(map);
+            });
+           
+            // --- Réinitialiser les checkboxes au chargement de la page
+            function resetCheckboxes() {
+                var cbs = document.querySelectorAll('.map-overlay-inner input[type="checkbox"]');
+                cbs.forEach(function(cb) {
+                    try { cb.checked = false; } catch (e) { }
+                });
+
+                // Synchroniser la visibilité des couches si la carte est prête
+                if (typeof map !== 'undefined' && map && typeof map.getLayer === 'function') {
+                    cbs.forEach(function(cb) {
+                        var layer = cb.value;
+                        try {
+                            if (map.getLayer(layer)) map.setLayoutProperty(layer, 'visibility', 'none');
+                        } catch (e) {
+                            // ignore errors if layer not ready
+                        }
+                    });
+                }
+            }
+
+            // Appeler au chargement et après un court délai (au cas où les layers soient ajoutés plus tard)
+            window.addEventListener('load', function() {
+                resetCheckboxes();
+                setTimeout(resetCheckboxes, 600);
+            });
+
+            // *** AFFICHAGE DES COORDONNÉES EN TEMPS RÉEL ***
+            map.on('mousemove', function (e) {
+                var lat = e.lngLat.lat.toFixed(5);
+                var lng = e.lngLat.lng.toFixed(5);
+                document.getElementById('coords').innerHTML = 'Lat : ' + lat + ' | Lng : ' + lng;
+            });
+
+    </script>
+
+</section>
+    </main>
+        <a href='https://www.geoparchauteprovence.com/' target=_blank><img src='logoGeoparc-1.png' alt='logo_geoparc' class='logo_geoparc' width="300" height="auto" alt="Image"style="position:fixed; bottom:20px; right:20px; width:150px;"></a>
+ <!-- FOOTER LP SIG -->
+    <footer>
+        <a>LP SIG</a>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,137 @@
+#map
+{
+width: 1500px;
+height: 650px;
+margin: auto;
+position: relative; /* IMPORTANT pour positionner les coordonnées */
+}
+
+.map-overlay-2 {
+    font: 12px/20px 'Helvetica Neue', Arial, Helvetica, sans-serif;
+    position: absolute;
+    width: 200px;
+    top: 135px;
+    right: 210px; /*Je place en haut à droite la check box */
+    padding: 10px;
+    z-index: 1;
+}
+
+.map-overlay-2 .map-overlay-inner {
+    background-color: #ffffff;
+    box-shadow:0 1px 2px rgba(0, 0, 0, 0.849);
+    border-radius: 3px;
+    padding: 10px;
+    margin-bottom: 10px;
+}
+
+.map-overlay-inner fieldset {
+    border: none;
+    padding: 0;
+    margin: 0 0 10px;
+}
+
+.map-overlay-inner .categoryLabel {
+    display: block;
+    font-weight: bold;
+    margin: 0 0 5px;
+}
+
+/* === AFFICHAGE DES COORDONNÉES === */
+#coords {
+    position: absolute;
+    bottom: 10px;
+    left: 100px;
+    z-index: 1000;
+    background: white;
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 13px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+    font-family: monospace;
+    pointer-events: none; /* Pour ne pas bloquer les interactions avec la carte */
+}
+
+/* === LÉGENDE RPG === */
+.map-legend {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    background: white;
+    padding: 10px;
+    border-radius: 4px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+    z-index: 1;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+}
+
+.map-legend h4 {
+    margin: 0 0 10px 0;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 5px;
+}
+
+.legend-color {
+    width: 20px;
+    height: 15px;
+    margin-right: 8px;
+    border: 1px solid #ccc;
+}
+
+h1
+{
+color : red;
+text-align: center;
+}
+
+u
+{
+color: red;
+}
+
+/* J'ajoute un effet d'opacité au survol du logo de l'IUT et du titre */
+img:hover, h1:hover
+{
+opacity:0.5;
+}
+
+/* === FOOTER EN BAS === */
+footer {
+    position: absolute;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%); /* Centre le footer */
+    z-index: 1000;
+    background: white;
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 13px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+    margin: 0; /* Supprime les marges par défaut */
+}
+
+
+
+p /* J'applique les marges intérieures (padding) et les marges extérieures (margin) */
+{
+padding: 10px;
+margin: 30px;     
+}
+ 
+#popup-image {
+  max-width: 300px; /*  J'ajuste la taille de l'image à afficher dans la carte 3D */
+  max-height: 300px; /* J'ajuste la taille de l'image à afficher dans la carte 3D */
+  width: auto;
+  height: auto;
+}
+
+.logo_amu
+{
+  width: 250px;
+}
